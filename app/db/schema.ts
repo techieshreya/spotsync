@@ -34,5 +34,6 @@ export const regionalCampuses = pgTable('regional_campuses', {
 export const employees = pgTable('employees', {
     id: serial('id').primaryKey(),
     employeeId: text('employee_id').unique().notNull(),
+    employeeSecret: text('employee_secret').notNull(),
     regionalCampusId: integer('regional_campus_id').notNull().references(() => regionalCampuses.id),
 });

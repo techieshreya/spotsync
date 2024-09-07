@@ -4,6 +4,7 @@ import {organizations, users} from "@/app/db/schema";
 import {currentUser} from "@clerk/nextjs/server";
 import {eq} from "drizzle-orm";
 import {Organization} from "@/lib/types";
+import OrgAddForm from "@/components/ClientComponents/OrgAdd";
 
 
 export default async function Dashboard() {
@@ -13,6 +14,7 @@ export default async function Dashboard() {
         return null
     }
     const userId = await db.select().from(users).where(eq(users.userId, currentuserid))
+    console.log(userId)
     const orgdata : Organization[] = await db.select().from(organizations).where(eq(organizations.userId, userId[0].id))
     return (
         <div
@@ -26,8 +28,11 @@ export default async function Dashboard() {
                 <p className="text-sm text-muted-foreground">
                     Start By Selecting A Organization
                 </p>
-                <OrgPush Org={orgdata}/>
+                <div className="border-2 border-dashed w-full border-black/50 flex flex-1 px-2 py-2 gap-4">
+                    <OrgPush Org={orgdata}/>
+                    <OrgAddForm userId={userId[0].id} />
+                </div>
+                </div>
             </div>
-        </div>
-    )
-}
+            )
+            }

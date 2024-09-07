@@ -35,6 +35,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import {ModeToggle} from "@/components/ClientComponents/toggle";
 
 export default function RootLayout({
                                        children,
@@ -42,9 +43,9 @@ export default function RootLayout({
     children: React.ReactNode;
 }>) {
     return (
-        <div className="flex h-screen bg-gray-100 dark:bg-gray-900">
+        <div className="flex h-screen ">
             {/* Sidebar */}
-            <aside className="bg-white dark:bg-gray-800 w-64 min-h-screen flex flex-col border-r dark:border-gray-700 hidden md:flex">
+            <aside className="bg-background  w-64 min-h-screen flex flex-col border-r  hidden md:flex">
                 <div className="flex items-center justify-between p-4 border-b dark:border-gray-700">
                     <Link href="/" className="flex items-center gap-2 font-semibold text-xl">
                         <Package2 className="h-6 w-6" />
@@ -128,7 +129,7 @@ export default function RootLayout({
 
             {/* Main Content */}
             <div className="flex-1 flex flex-col overflow-hidden">
-                <header className="bg-white dark:bg-gray-800 shadow-sm z-10">
+                <header className="bg-background  shadow-sm z-10">
                     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                         <div className="flex items-center justify-between h-[3.75rem]">
                             <div className="flex items-center">
@@ -194,6 +195,7 @@ export default function RootLayout({
                                             <CircleUser className="h-5 w-5" />
                                         </Button>
                                     </DropdownMenuTrigger>
+                                    <ModeToggle />
                                     <DropdownMenuContent align="end">
                                         <DropdownMenuLabel>My Account</DropdownMenuLabel>
                                         <DropdownMenuSeparator />
