@@ -37,10 +37,17 @@ const defaultMapOptions = {
 };
 type MapComponentProps = {
     polygonCoords: { lat: number; lng: number }[]; // Expecting an array of lat/lng objects
+    height: string; // Add a height prop as a string, e.g., '24rem', '50vh', etc.
 };
-const MapComponent: React.FC<MapComponentProps> = ({ polygonCoords }) => {
+
+const MapComponent: React.FC<MapComponentProps> = ({ polygonCoords, height }) => {
     const [mapCenter, setMapCenter] = useState({ lat: 0, lng: 0 });
     const [mapZoom, setMapZoom] = useState(14);
+
+    const dynamicMapContainerStyle = {
+        ...defaultMapContainerStyle,
+        height, // Use the height passed in props
+    };
 
     useEffect(() => {
         if (polygonCoords.length > 0) {
@@ -55,7 +62,7 @@ const MapComponent: React.FC<MapComponentProps> = ({ polygonCoords }) => {
 
     return (
         <GoogleMap
-            mapContainerStyle={defaultMapContainerStyle}
+            mapContainerStyle={dynamicMapContainerStyle} // Apply dynamic style
             center={mapCenter}
             zoom={mapZoom}
             options={defaultMapOptions}
@@ -77,6 +84,7 @@ const MapComponent: React.FC<MapComponentProps> = ({ polygonCoords }) => {
         </GoogleMap>
     );
 };
+
 
 // Define the props for MapPro
 interface MapProProps {
