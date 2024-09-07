@@ -41,9 +41,7 @@ export default async function OrganizationPage({params}: { params: OrganizationP
                             <div className="h-32 w-full rounded-md overflow-hidden">
 
                                 <MapProvider>
-                                    
-                                    <MapComponent polygonCoords={box.cordinates}/>
-                                </MapProvider>
+                                    <MapComponent polygonCoords={box.cordinates as { lat: number; lng: number; }[]} />                                </MapProvider>
                             </div>
                         </div>
                     ))}
