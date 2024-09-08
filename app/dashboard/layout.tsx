@@ -36,6 +36,7 @@ import { Input } from "@/components/ui/input"
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import {ModeToggle} from "@/components/ClientComponents/toggle";
+import {UserButton} from "@clerk/nextjs";
 
 export default function RootLayout({
                                        children,
@@ -196,13 +197,7 @@ export default function RootLayout({
                                         </Button>
                                     </DropdownMenuTrigger>
                                     <ModeToggle />
-                                    <DropdownMenuContent align="end">
-                                        <DropdownMenuLabel>My Account</DropdownMenuLabel>
-                                        <DropdownMenuSeparator />
-                                        <DropdownMenuItem>Profile</DropdownMenuItem>
-                                        <DropdownMenuItem>Settings</DropdownMenuItem>
-                                        <DropdownMenuItem>Logout</DropdownMenuItem>
-                                    </DropdownMenuContent>
+                                    <UserButton/>
                                 </DropdownMenu>
                             </div>
                         </div>

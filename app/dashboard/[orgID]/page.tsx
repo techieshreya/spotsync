@@ -5,19 +5,27 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { Button } from "@/components/ui/button"
 import Link from "next/link";
 import {db} from "@/app/db/db";
-import {regionalCampuses} from "@/app/db/schema";
+import {organizations, regionalCampuses, users} from "@/app/db/schema";
 import {eq} from "drizzle-orm";
 import {getEmployeeAttendance} from "@/lib/Calculations";
+import {currentUser} from "@clerk/nextjs/server";
 
 type OrganizationPageProps = {
     orgID: string
 }
 
 export default async function OrganizationPage({params}: { params: OrganizationPageProps }) {
+    const user = await currentUser()
+    const currentUserId = user?.id.toString()
+    if (!currentUserId) {
+        throw new Error("User not found")
+    }
+    const verify  = await db.select().from(users).where(eq(users.userId, currentUserId))
+    const orgdata  = await db.select().from(organizations).where(eq(organizations.userId, Number(params.orgID)))
     const boxContents = await db.select().from(regionalCampuses).where(eq(regionalCampuses.organizationId, Number(params.orgID)))
-    const employeeId = 1; // Replace with the actual employee ID
-    const attendanceData = await getEmployeeAttendance(employeeId);
-    console.log(attendanceData)
+    if (orgdata[0].userId !== verify[0].id) {
+        throw new Error("User not authorized")
+    }
 
     return (
         <>
@@ -56,22 +64,6 @@ export default async function OrganizationPage({params}: { params: OrganizationP
                         ))}
                     </div>
                 </ScrollArea>
-            </div>
-            <div className="bg-white absolute top-0 left-0">
-                <h1>Employee Attendance</h1>
-                {attendanceData.length === 0 ? (
-                    <p>No attendance data available.</p>
-                ) : (
-                    <ul>
-                        {attendanceData.map((entry, index) => (
-                            <li key={index}>
-                                <strong>Date:</strong> {entry.date} <br/>
-                                <strong>First Entry:</strong> {entry.firstEntry} <br/>
-                                <strong>Last Entry:</strong> {entry.lastEntry}
-                            </li>
-                        ))}
-                    </ul>
-                )}
             </div>
         </>
     )

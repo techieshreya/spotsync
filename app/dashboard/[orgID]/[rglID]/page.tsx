@@ -1,22 +1,31 @@
-import {GlobeIcon, LocateIcon, MailIcon, PhoneIcon} from "lucide-react";
+import {Card} from "@/components/ui/card"
+import {MapComponent} from "@/components/map/map";
+import Image from "next/image";
+import {ScrollArea} from "@/components/ui/scroll-area";
+import {db} from "@/app/db/db";
+import {employees, organizations, regionalCampuses, users} from "@/app/db/schema";
+import {eq} from "drizzle-orm";
+import {MapProvider} from "@/components/map/map-provider";
+import Link from "next/link";
+import {currentUser} from "@clerk/nextjs/server";
 
 type ClusterParam = {
     orgID: string
     rglID: string
 }
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card"
-import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"
-import {MapComponent} from "@/components/map/map";
-import Image from "next/image";
-import {ScrollArea} from "@/components/ui/scroll-area";
-import {db} from "@/app/db/db";
-import {employees, regionalCampuses} from "@/app/db/schema";
-import {eq} from "drizzle-orm";
-import {MapProvider} from "@/components/map/map-provider";
-import Link from "next/link";
 export default async function RegionalCampusInfo({params}: { params: ClusterParam }) {
+    const user = await currentUser()
+    const currentUserId = user?.id.toString()
+    if (!currentUserId) {
+        throw new Error("User not found")
+    }
+    const userId = await db.select().from(users).where(eq(users.userId, currentUserId))
     const employeess = await db.select().from(employees).where(eq(employees.regionalCampusId, Number(params.rglID)))
     const regionInfo = await db.select().from(regionalCampuses).where(eq(regionalCampuses.id, Number(params.rglID)))
+    const verify = await db.select().from(organizations).where(eq(organizations.id, regionInfo[0].organizationId))
+    if (verify[0].userId !== userId[0].id) {
+        throw new Error("User not authorized")
+    }
     return (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-4 md:p-6">
             <div className="flex flex-col gap-6">

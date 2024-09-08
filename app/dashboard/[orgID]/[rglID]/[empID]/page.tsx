@@ -5,8 +5,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { CalendarIcon, ClockIcon, TrophyIcon } from 'lucide-react'
 import {getEmployeeAttendance} from "@/lib/Calculations";
 import {db} from "@/app/db/db";
-import {employees} from "@/app/db/schema";
+import {employees, organizations, regionalCampuses, users} from "@/app/db/schema";
 import {eq} from "drizzle-orm";
+import {currentUser} from "@clerk/nextjs/server";
 
 type AttendanceRecord = {
     date: string
@@ -26,9 +27,20 @@ type params = {
 }
 
 export default async function UserPage({params}: { params: params }) {
+    const user = await currentUser()
+    const currentUserId = user?.id.toString()
+    if (!currentUserId) {
+        throw new Error("User not found")
+    }
+    const userId = await db.select().from(users).where(eq(users.userId, currentUserId))
+    const verify = await db.select().from(employees).where(eq(employees.id, params.empID))
+    const verify2 = await db.select().from(regionalCampuses).where(eq(regionalCampuses.id, verify[0].regionalCampusId))
+    const verify3 = await db.select().from(organizations).where(eq(organizations.id, verify2[0].organizationId))
     const userdata  = await db.select().from(employees).where(eq(employees.id, params.empID))
     const mockAttendance = await getEmployeeAttendance(params.empID)
-    console.log(mockAttendance)
+    if (verify3[0].userId !== userId[0].id) {
+        throw new Error("User not authorized")
+    }
     return (
         <div className="container mx-auto p-4 space-y-6">
             <Card>
