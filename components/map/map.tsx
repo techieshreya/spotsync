@@ -5,7 +5,7 @@ we need to make this component client rendered as well*/
 //Map component Component from library
 
 import {useState, useCallback, useEffect} from 'react';
-import {GoogleMap, DrawingManager, Polygon} from '@react-google-maps/api';
+import {GoogleMap, DrawingManager, Polygon, useLoadScript} from '@react-google-maps/api';
 
 //Map's styling
 const defaultMapContainerStyle = {
@@ -39,6 +39,54 @@ type MapComponentProps = {
     polygonCoords: { lat: number; lng: number }[]; // Expecting an array of lat/lng objects
     height: string; // Add a height prop as a string, e.g., '24rem', '50vh', etc.
 };
+
+type PolygonData = {
+    id: number;
+    coordinates: { lat: number; lng: number }[];
+};
+interface AllPolygonsMapProps {
+    polygons: PolygonData[];
+    height: string;
+}
+
+export default function AllPolygonsMap({ polygons, height }: AllPolygonsMapProps) {
+    const { isLoaded } = useLoadScript({
+        googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAP_API as string,
+        libraries: ['drawing'],
+    });
+    const dynamicMapContainerStyle = {
+        ...defaultMapContainerStyle,
+        height, // Use the height passed in props
+    };
+
+    if (!isLoaded) return <div>Loading...</div>;
+
+    return (
+        <GoogleMap
+            mapContainerStyle={dynamicMapContainerStyle}
+            center={defaultMapCenter}
+            zoom={defaultMapZoom}
+            options={defaultMapOptions}
+        >
+            {polygons.map((polygon) => (
+                <Polygon
+                    key={polygon.id}
+                    path={polygon.coordinates}
+                    options={{
+                        fillColor: '#2196F3',
+                        fillOpacity: 0.2,
+                        strokeColor: '#2196F3',
+                        strokeOpacity: 1,
+                        strokeWeight: 2,
+                        clickable: false,
+                        draggable: false,
+                        editable: false,
+                    }}
+                />
+            ))}
+        </GoogleMap>
+    );
+}
 
 const MapComponent: React.FC<MapComponentProps> = ({ polygonCoords, height }) => {
     const [mapCenter, setMapCenter] = useState({ lat: 0, lng: 0 });

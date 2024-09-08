@@ -15,14 +15,32 @@ type OrganizationPageProps = {
 }
 
 export default async function OrganizationPage({params}: { params: OrganizationPageProps }) {
-    const user = await currentUser()
-    const currentUserId = user?.id.toString()
+    const user = await currentUser();
+    const currentUserId = user?.id.toString();
+
     if (!currentUserId) {
-        throw new Error("User not found")
+        throw new Error("User not found");
     }
-    const verify  = await db.select().from(users).where(eq(users.userId, currentUserId))
-    const orgdata  = await db.select().from(organizations).where(eq(organizations.userId, Number(params.orgID)))
-    const boxContents = await db.select().from(regionalCampuses).where(eq(regionalCampuses.organizationId, Number(params.orgID)))
+
+    // Fetch user and organization data
+    const verify = await db.select().from(users).where(eq(users.userId, currentUserId));
+    if (verify.length === 0) {
+        throw new Error("User not found in database");
+    }
+    console.log( "param",Number(params.orgID))
+    const orgdata = await db.select().from(organizations).where(eq(organizations.id, Number(params.orgID)));
+    if (orgdata.length === 0) {
+        throw new Error("Organization not found");
+    }
+
+    // Ensure that the user is authorized
+    if (orgdata[0].userId !== verify[0].id) {
+        throw new Error("User not authorized");
+    }
+
+    // Fetch regional campuses data
+    const boxContents = await db.select().from(regionalCampuses).where(eq(regionalCampuses.organizationId, Number(params.orgID)));
+
     if (orgdata[0].userId !== verify[0].id) {
         throw new Error("User not authorized")
     }

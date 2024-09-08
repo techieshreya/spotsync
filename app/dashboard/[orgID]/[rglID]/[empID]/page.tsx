@@ -8,6 +8,7 @@ import {db} from "@/app/db/db";
 import {employees, organizations, regionalCampuses, users} from "@/app/db/schema";
 import {eq} from "drizzle-orm";
 import {currentUser} from "@clerk/nextjs/server";
+import {Badge} from "@/components/ui/badge";
 
 type AttendanceRecord = {
     date: string
@@ -52,6 +53,11 @@ export default async function UserPage({params}: { params: params }) {
                     <div className="flex-1">
                         <CardTitle className="text-2xl font-bold">{userdata[0].name}</CardTitle>
                         <p className="text-sm text-muted-foreground">User Profile</p>
+                    </div>
+                    <div>
+                        <Badge>
+                            {mockAttendance[1].isActive ? "Active" : "Inactive"}
+                        </Badge>
                     </div>
                 </CardHeader>
             </Card>
