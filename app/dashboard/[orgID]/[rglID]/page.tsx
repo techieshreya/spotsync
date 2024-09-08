@@ -8,6 +8,7 @@ import {eq} from "drizzle-orm";
 import {MapProvider} from "@/components/map/map-provider";
 import Link from "next/link";
 import {currentUser} from "@clerk/nextjs/server";
+import EmpAddForm from "@/components/ClientComponents/EmployeeAdd";
 
 type ClusterParam = {
     orgID: string
@@ -41,7 +42,10 @@ export default async function RegionalCampusInfo({params}: { params: ClusterPara
             </div>
             <div className="flex flex-col gap-6">
                 <div className="grid gap-4">
-                    <h2 className="text-2xl font-bold">Our Team</h2>
+                    <div className="flex flex-row justify-between">
+                        <h2 className="text-2xl font-bold">Our Team</h2>
+                        <EmpAddForm regionalData={Number(params.rglID)}/>
+                    </div>
 
                     <div className="grid gap-4">
                         <ScrollArea className="h-[500px] w-full rounded-md border p-4">

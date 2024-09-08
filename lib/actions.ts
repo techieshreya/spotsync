@@ -2,10 +2,10 @@
 
 import { currentUser } from "@clerk/nextjs/server";
 import { db } from "@/app/db/db";
-import {organizations, regionalCampuses, users} from "@/app/db/schema";
+import {employees, organizations, regionalCampuses, users} from "@/app/db/schema";
 import { eq } from "drizzle-orm";
 import { actionClient } from "@/lib/safe-actions";
-import {Organization, regionalData} from "@/lib/zod";
+import {EmployeeData, Organization, regionalData} from "@/lib/zod";
 import { revalidatePath } from "next/cache";
 
 export async function getUserIdAction() {
@@ -85,3 +85,29 @@ export const RegionalAdder = actionClient
             return { failure: "Failed to create Regional Campus" };
         }
     });
+export const EmpAdder = actionClient.schema(EmployeeData).action(async ({ parsedInput: { name, employeeId, regionalCampusId, employeeSecret } }) => {
+    try {
+        console.log("Creating Employee:", name);
+        const userId = await getUserIdAction();
+
+        if (!userId) {
+            return { failure: "User ID not found" };
+        }
+
+        await db.insert(employees).values({
+            name,
+            employeeId,
+            regionalCampusId,
+            employeeSecret
+        });
+
+        revalidatePath(`/dashboard/${regionalCampusId}`);
+
+        return {
+            success: "Employee added successfully",
+        };
+    } catch (error) {
+        console.error("Error creating Employee:", error);
+        return { failure: "Failed to create Employee" };
+    }
+});

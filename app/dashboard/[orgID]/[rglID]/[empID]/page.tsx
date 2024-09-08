@@ -56,7 +56,7 @@ export default async function UserPage({params}: { params: params }) {
                     </div>
                     <div>
                         <Badge>
-                            {mockAttendance[1].isActive ? "Active" : "Inactive"}
+                            Active
                         </Badge>
                     </div>
                 </CardHeader>

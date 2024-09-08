@@ -15,3 +15,11 @@ export const regionalData = z.object({
     cordinates: z.array(coordinateSchema),
 
 })
+
+export const EmployeeData = z.object({
+    name: z.string(),
+    employeeId: z.string(),
+    regionalCampusId: z.number(),
+    employeeSecret: z.string(),
+
+})
